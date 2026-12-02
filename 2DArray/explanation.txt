@@ -1,0 +1,1 @@
+For this specific assignment, I would search linearly through the array to find the average, minimum, and maximum, so in order to find those values, I would have to search through the whole array, so it would take however many elements are in that specific array (including the 2D arrays).

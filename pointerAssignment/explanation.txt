@@ -1,0 +1,3 @@
+For sorting the array in ascending and descending order without using real arrays, I had to use two pointer arrays that I filled with the addresses of the normal array's contents. Then to sort, I used the bubble sort method that I created before as I felt it was an efficient move for sorting both the ascending and descending pointer arrays. To find each element in the pointer arrays, it was different each time because the program goes through the array, swapping integers, and doing it again until everything was sorted. So because sorting took many different iterations, it was different.
+
+An edge case I mitigated was inputting letters. Inputting letters would be marked as "Invalid input" and the user would be asked to input an integer.

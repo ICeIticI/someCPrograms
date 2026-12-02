@@ -1,5 +1,5 @@
 /*
-Author: Aidan Newland
+Author: Celtic
 Date: 10/27/26
 Revision: v1.0
 Goal: Calculate the harmonic mean of an array of inputted numbers.

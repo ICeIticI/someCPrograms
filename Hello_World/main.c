@@ -1,5 +1,5 @@
 /*
-Author: Aidan Newland
+Author: Celtic
 Date: 9/4/26
 Revision: v1.0
 Goal: Simple program that prints to the output "Hello World" on run

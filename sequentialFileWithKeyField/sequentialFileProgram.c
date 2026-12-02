@@ -2,7 +2,7 @@
 Author: Celtic
 Date: 12/1/26
 Revision: v1.1
-Goal: Read from a text file.
+Goal: Read from a text file it's records, store the data via structs, and display it's outputs.
 */
 
 #include <stdio.h>
@@ -30,12 +30,20 @@ game searchForRecord(int input) {
     printf("WARNING: No record found for record number: %d.", input);
 }
 
+void initGameArray() {
+    for (int i = 0; i < GAMES_ARRAY_SIZE; i++) {
+    games[i].id = 0;
+    // games[i].name = "";
+    games[i].ranking = 0;
+    }
+}
+
 
 int result;
 int exitFlag = 0;
 
 int collectInput(char* input) {
-    printf("\nPlease enter an ID for a record: ");
+    printf("\nPlease enter an ID for a record, or press 'E' to escape: ");
 
     fgets(input, 10, stdin);
 
@@ -77,37 +85,61 @@ void readFile(FILE* file) {
     }
 }
 
-void selectionSort(game list[], int size) {
-    game tempData[size]; // Temporary holding array of the original array while we change the passed one.
-    memcpy(tempData, list, sizeof(int) * size);
+/* Swaps two given elements of an array. */
+void swapPointerElements(game array[], int i1, int i2) {
+    game tempData;
 
-    int smallestIndex = 0; // The current smallest index when looping through the original list values.
+    tempData = array[i2];
+    array[i2] = array[i1];
+    array[i1] = tempData;
+}
+
+void bubbleSort(game list[], int size, int reverseFlag) {
+    int swapFlag = 0; // Tracks if a swap happens, because if not then we determined the array is fully sorted.
     
     for(int i = 0; i <= size - 1; i++) { // Subtracting 1 because size starts counting from 1 not 0.
-        // Retrieving smallest index:
-        for(int i2 = size - 1; i2 >= 0; i2--) { // Subtracting 1 because size starts counting from 1 not 0.
-            if (tempData[i2].id < tempData[smallestIndex]) {
-                smallestIndex = i2;
+        swapFlag = 0;
+
+        // Checking if a swap needs to happen
+
+        if (!reverseFlag) {
+            // Ascending
+            for(int i2 = 0; i2 < size - 1; i2++) { // Subtracting 1 because size starts counting from 1 not 0.
+                if (list[i2+1].id && list[i2+1].id < list[i2].id) {
+                    swapFlag = 1;
+                    swapPointerElements(list, i2, i2+1);
+                }
+            }
+        } else {
+            // Descending
+            for(int i2 = size - 1; i2 >= 0; i2--) { // Subtracting 1 because size starts counting from 1 not 0.
+                if (list[i2+1].id > list[i2].id) {
+                    swapFlag = 1;
+                    swapPointerElements(list, i2, i2+1);
+                }
             }
         }
-    
-        // We now know the smallest index after going through the whole table:
-        list[i] = tempData[smallestIndex];
-        tempData[smallestIndex] = INT_MAX; // Setting this to a very big number so there is no way it'll be passed when considering the next smallest number.
+
+        if (swapFlag != 1) {break;} // If a swap didn't happen then its fully sorted and we can break out.
     }
 
 }
 
 void listRecords(int reverseSortBool) {
 
-    selectionSort(games, GAMES_ARRAY_SIZE);
+    bubbleSort(games, GAMES_ARRAY_SIZE, reverseSortBool);
 
+    printf("\n");
     for (int i = 0; i < GAMES_ARRAY_SIZE; i++) {
-        printf("ID OF GAME: %d | NAME OF GAME: %s | RANKING: %d", games[i].id, games[i].name, games[i].ranking);
+        if (games[i].id <= 0) {continue;}
+
+        printf("\tID OF GAME: %d | NAME OF GAME: %s | RANKING: %d\n", games[i].id, games[i].name, games[i].ranking);
     }
 }
 
 int main() {
+    initGameArray();
+
     FILE* favoriteGames = fopen("favoriteGames.txt", "r");
     if (favoriteGames == NULL) {
         printf("Error opening file");
@@ -117,15 +149,21 @@ int main() {
     readFile(favoriteGames);
     fclose(favoriteGames);
 
+    printf("\nAscending order:");
     listRecords(0);
-    // listRecords(1);
+    printf("\nDescending order:");
+    listRecords(1);
 
     char* input;
 
-    result = collectInput(input);
+    while (!exitFlag) {
+        result = collectInput(input);
+    
+        game chosenGame = searchForRecord(result);
+        if (chosenGame.id <= 0) {continue;}
 
-    game chosenGame = searchForRecord(result);
-    printf("ID OF GAME: %d | NAME OF GAME: %s | RANKING: %d", chosenGame.id, chosenGame.name, chosenGame.ranking);
+        printf("\tID OF GAME: %d | NAME OF GAME: %s | RANKING: %d", chosenGame.id, chosenGame.name, chosenGame.ranking);
+    }
     
     return 0;
 }

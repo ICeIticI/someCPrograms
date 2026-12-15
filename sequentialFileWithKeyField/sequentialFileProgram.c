@@ -16,13 +16,13 @@ typedef struct {
     int ranking;
 } game;
 
-#define GAMES_ARRAY_SIZE 10
-game games[GAMES_ARRAY_SIZE];
+#define TOOLS_ARRAY_SIZE 10
+game games[TOOLS_ARRAY_SIZE];
 
 game searchForRecord(int input) {
     int i = 0;
     char line[256]; // the current line of the file. Gets changed each iteration to the current line.
-    for (int i = 0; i < GAMES_ARRAY_SIZE; i++) {
+    for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
         if (games[i].id == input) {
             return games[i];
         }
@@ -31,7 +31,7 @@ game searchForRecord(int input) {
 }
 
 void initGameArray() {
-    for (int i = 0; i < GAMES_ARRAY_SIZE; i++) {
+    for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
     games[i].id = 0;
     // games[i].name = "";
     games[i].ranking = 0;
@@ -127,10 +127,10 @@ void bubbleSort(game list[], int size, int reverseFlag) {
 
 void listRecords(int reverseSortBool) {
 
-    bubbleSort(games, GAMES_ARRAY_SIZE, reverseSortBool);
+    bubbleSort(games, TOOLS_ARRAY_SIZE, reverseSortBool);
 
     printf("\n");
-    for (int i = 0; i < GAMES_ARRAY_SIZE; i++) {
+    for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
         if (games[i].id <= 0) {continue;}
 
         printf("\tID OF GAME: %d | NAME OF GAME: %s | RANKING: %d\n", games[i].id, games[i].name, games[i].ranking);

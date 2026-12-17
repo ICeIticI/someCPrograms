@@ -1,0 +1,2 @@
+This program will combine two inventory files (invFileA and invFileB). Any reoccuring tools will also be merged together.
+To run, you'd simply execute the .exe and should expect a new file called "combinedInvFile.txt" with the merged inventories.

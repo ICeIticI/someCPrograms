@@ -18,24 +18,34 @@ typedef struct {
     int id;
     char name[NAME_ARRAY_SIZE];
     int quantity;
+    char presence[5];
 } INV_REC;
 INV_REC records[TOOLS_ARRAY_SIZE];
 
-INV_REC searchForRecord(int input) {
-    // int i = 0;
-    char line[256]; // the current line of the file. Gets changed each iteration to the current line.
+INV_REC* findRecordById(int id) {
     for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
-        if (records[i].id == input) {
-            return records[i];
+        
+        if (records[i].id == id) {
+            return &records[i];
         }
     }
-    printf("WARNING: No record found for record number: %d.", input);
+    return NULL;
 }
 
-void initGameArray() {
+int findNextEmptyArrayPos() {
+    for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
+        if (records[i].id == 0) {
+            return i;
+        }
+    }
+}
+
+void initArray() {
     for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
     records[i].id = 0;
     // records[i].name = "";
+    strcpy(records[i].presence, "");
+    strcpy(records[i].name, "");
     records[i].quantity = 0;
     }
 }
@@ -44,29 +54,10 @@ void initGameArray() {
 int result;
 int exitFlag = 0;
 
-int collectInput(char* input) {
-    printf("\nPlease enter an ID for a record, or press 'E' to escape: ");
-
-    fgets(input, 10, stdin);
-
-    // When the user is done, they could press e to escape
-    if (input[0] == 'e' || input[0] == 'E') {
-        // Exit program:
-        exitFlag = 1;
-
-    // Making sure input is actually a number:
-    } else if (!sscanf(input, "%d", &result) == 1) {
-        printf("\nInvalid input. Please enter an integer.");
-        collectInput(input); // recursion to make them re-enter.
-    }
-    // Valid number was entered, and the function can now end.
-    return result;
-}
-
-void readFile(FILE* file) {
+void readFile(FILE* file, char signatureOfFile[]) {
     char line[256]; // the current line of the file. Gets changed each iteration to the current line.
-    int i = 0;
-    while (fgets(line, sizeof(line), file) != NULL) {
+
+    for (int i = findNextEmptyArrayPos(); fgets(line, sizeof(line), file) != NULL; i++) {
         
         char* token = strtok(line, " ");
         int id = atoi(token);
@@ -78,12 +69,25 @@ void readFile(FILE* file) {
         token = strtok(NULL, " ");
         int quantity = atoi(token);
         
+        INV_REC* pMatchingRecord = findRecordById(id);
+        // INV_REC* pMatchingRecord = &matchingRecord;
         
-        records[i].id = id;
-        strcpy(records[i].name, name);
-        records[i].quantity = quantity;
-        printf("%s, ", records[i].name);
-        i++;
+        if (pMatchingRecord != NULL) { // Record already exists, so we modify it
+
+            strcat(pMatchingRecord->presence, "&");
+
+            strcat(pMatchingRecord->presence, signatureOfFile);
+
+            pMatchingRecord->quantity += quantity;
+
+        } else { // New record
+            strcat(records[i].presence, signatureOfFile);
+
+            records[i].id = id;
+            strcpy(records[i].name, name);
+            records[i].quantity = quantity;
+        }
+        
     }
 }
 
@@ -96,80 +100,44 @@ void swapPointerElements(INV_REC array[], int i1, int i2) {
     array[i1] = tempData;
 }
 
-void bubbleSort(INV_REC list[], int size, int reverseFlag) {
-    int swapFlag = 0; // Tracks if a swap happens, because if not then we determined the array is fully sorted.
-    
-    for(int i = 0; i <= size - 1; i++) { // Subtracting 1 because size starts counting from 1 not 0.
-        swapFlag = 0;
-
-        // Checking if a swap needs to happen
-
-        if (!reverseFlag) {
-            // Ascending
-            for(int i2 = 0; i2 < size - 1; i2++) { // Subtracting 1 because size starts counting from 1 not 0.
-                if (list[i2+1].id && list[i2+1].id < list[i2].id) {
-                    swapFlag = 1;
-                    swapPointerElements(list, i2, i2+1);
-                }
-            }
-        } else {
-            // Descending
-            for(int i2 = size - 1; i2 >= 0; i2--) { // Subtracting 1 because size starts counting from 1 not 0.
-                if (list[i2+1].id > list[i2].id) {
-                    swapFlag = 1;
-                    swapPointerElements(list, i2, i2+1);
-                }
-            }
-        }
-
-        if (swapFlag != 1) {break;} // If a swap didn't happen then its fully sorted and we can break out.
-    }
-
-}
-
-void listRecords(int reverseSortBool) {
-
-    bubbleSort(records, TOOLS_ARRAY_SIZE, reverseSortBool);
+void listRecords() {
 
     printf("\n");
     for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
         if (records[i].id <= 0) {continue;}
 
-        printf("\tID OF GAME: %d | NAME OF GAME: %s | RANKING: %d\n", records[i].id, records[i].name, records[i].quantity);
+        printf("\tID OF ITEM: %d | NAME OF ITEM: %s | QUANTITY OF ITEM: %d | WAREHOUSE APPEARANCE(S): %s\n", records[i].id, records[i].name, records[i].quantity, records[i].presence);
     }
 }
 
 int main() {
-    initGameArray();
+    initArray();
 
-    FILE* invFile1 = fopen("invFile1.txt", "r");
-    FILE* invFile2 = fopen("invFile2.txt", "r");
+    FILE* invFile1 = fopen("invFileA.txt", "r");
+    FILE* invFile2 = fopen("invFileB.txt", "r");
     if (invFile1 == NULL) {
         printf("Error opening file");
         return 1;
     }
 
-    readFile(invFile1);
+    readFile(invFile1, "A");
     fclose(invFile1);
 
-    readFile(invFile2);
+    readFile(invFile2, "B");
     fclose(invFile2);
 
-    printf("\nAscending order:");
-    listRecords(0);
-    printf("\nDescending order:");
-    listRecords(1);
+    // listRecords();
 
-    char* input;
+    // Merging data into a new text file
+    FILE* combiendInvFile = fopen("combinedInvFile.txt", "w");
+    for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
+        if (records[i].id == 0) {continue;}
 
-    while (!exitFlag) {
-        result = collectInput(input);
-    
-        INV_REC chosenGame = searchForRecord(result);
-        if (chosenGame.id <= 0) {continue;}
+        INV_REC currentRecord = records[i];
 
-        printf("\tID OF GAME: %d | NAME OF GAME: %s | RANKING: %d", chosenGame.id, chosenGame.name, chosenGame.quantity);
+        fprintf(combiendInvFile, "%d %s %d %s\n", currentRecord.id, currentRecord.name, currentRecord.quantity, currentRecord.presence);
     }
+    fclose(combiendInvFile);
     
     return 0;
 }

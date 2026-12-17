@@ -30,7 +30,7 @@ game searchForRecord(int input) {
     printf("WARNING: No record found for record number: %d.", input);
 }
 
-void initGameArray() {
+void initArray() {
     for (int i = 0; i < TOOLS_ARRAY_SIZE; i++) {
     games[i].id = 0;
     // games[i].name = "";
@@ -138,7 +138,7 @@ void listRecords(int reverseSortBool) {
 }
 
 int main() {
-    initGameArray();
+    initArray();
 
     FILE* favoriteGames = fopen("favoriteGames.txt", "r");
     if (favoriteGames == NULL) {
